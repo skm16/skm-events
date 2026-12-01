@@ -1,0 +1,84 @@
+/* SKM Events admin: native field editors, settings screen, category colours.
+   Uses wp-admin's own colours and controls; nothing here depends on a theme. */
+
+/* The [hidden] attribute drives tabs, conditional fields and repeater buttons;
+   keep it winning over the display rules below. */
+.skm-fields [hidden] { display: none !important; }
+
+/* Without JS every section and every no-JS control shows; with JS the
+   enhanced controls replace them. */
+.skm-js-only { display: none; }
+.skm-has-js .skm-js-only { display: revert; }
+.skm-has-js .skm-nojs-only { display: none; }
+
+/* Field rows: label column + control column, stacked on narrow screens. */
+.skm-field { display: grid; grid-template-columns: minmax(10em, 13em) 1fr; gap: .25em 1.25em; padding: .75em 0; border-bottom: 1px solid #f0f0f1; }
+.skm-field:last-of-type { border-bottom: 0; }
+.skm-field__label { font-weight: 600; padding-top: .35em; }
+.skm-field__control { min-width: 0; } /* lets wide inputs shrink on narrow screens */
+.skm-field__control > .description { margin: .4em 0 0; }
+.skm-field__control .regular-text,
+.skm-field__control .large-text,
+.skm-field__control select:not([multiple]) { max-width: 100%; }
+.skm-field__append { color: #50575e; }
+.skm-required { color: #b32d2e; }
+.skm-field--error .skm-field__control input:not([type="hidden"]),
+.skm-field--error .skm-field__control select,
+.skm-field--error .skm-field__control textarea { border-color: #d63638; }
+.skm-field__error { margin: .4em 0 0; color: #b32d2e; font-weight: 600; }
+.skm-field__note { color: #8a6d00; }
+.skm-notice-list { list-style: disc; margin: 0 0 .75em 1.5em; }
+
+@media (max-width: 782px) {
+	.skm-field { grid-template-columns: 1fr; }
+	.skm-field__label { padding-top: 0; }
+}
+
+/* Sections and tabs. */
+.skm-section__title { margin: 1.25em 0 .25em; padding-bottom: .25em; border-bottom: 1px solid #dcdcde; font-size: 1.1em; }
+.skm-tabs { display: flex; flex-wrap: wrap; gap: .25em; margin: .5em 0 .75em; border-bottom: 1px solid #c3c4c7; }
+.skm-tab { margin: 0 0 -1px; padding: .55em 1em; border: 1px solid transparent; border-bottom: 0; border-radius: 4px 4px 0 0; background: transparent; color: #2271b1; font: inherit; cursor: pointer; }
+.skm-tab:hover { color: #135e96; background: #f6f7f7; }
+.skm-tab[aria-selected="true"] { border-color: #c3c4c7; background: #fff; color: #1d2327; font-weight: 600; }
+.skm-tab:focus-visible { outline: 2px solid #2271b1; outline-offset: -2px; box-shadow: none; }
+
+/* Checkbox groups and post lists. */
+.skm-checks { display: flex; flex-wrap: wrap; gap: .35em 1.25em; padding-top: .35em; }
+.skm-check { white-space: nowrap; }
+.skm-checklist { max-height: 14em; overflow: auto; padding: .25em .75em; border: 1px solid #c3c4c7; border-radius: 4px; background: #fff; max-width: 32em; }
+.skm-checklist ul { margin: 0; }
+.skm-checklist li { margin: .3em 0; }
+.skm-filter { display: block; width: 100%; max-width: 32em; margin-bottom: .4em; }
+
+/* Image picker. */
+.skm-image__preview img { display: block; max-width: 150px; height: auto; margin-bottom: .5em; border: 1px solid #dcdcde; }
+.skm-image__preview:empty { display: none; }
+.skm-image__missing { display: block; margin-bottom: .5em; color: #8a6d00; }
+.skm-image p { margin: 0; }
+
+/* Repeaters. */
+.skm-repeater__table { max-width: 60em; }
+.skm-repeater__table:has(> tbody:empty) { display: none; } /* no rows yet: just the Add button */
+.skm-repeater__table th,
+.skm-repeater__table td { vertical-align: top; padding: .5em; }
+.skm-repeater__table .skm-field { display: block; padding: 0; border: 0; }
+.skm-repeater__table input:not([type="checkbox"]),
+.skm-repeater__table select,
+.skm-repeater__table textarea { width: 100%; }
+.skm-repeater__num { width: 2em; color: #50575e; }
+.skm-repeater__actions { width: 9em; white-space: nowrap; }
+.skm-repeater__actions .button-link { padding: .2em .35em; text-decoration: none; }
+.skm-repeater + .description,
+.skm-repeater p.skm-js-only { margin-top: .5em; }
+
+@media (max-width: 782px) {
+	.skm-repeater__table thead { display: none; }
+	.skm-repeater__table tr,
+	.skm-repeater__table td { display: block; width: auto; }
+	.skm-repeater__table tr { border-bottom: 1px solid #dcdcde; }
+	.skm-repeater__table .screen-reader-text { position: static; display: block; width: auto; height: auto; margin: 0 0 .25em; clip-path: none; overflow: visible; font-weight: 600; }
+}
+
+/* Category colour swatch (list table). */
+.skm-swatch { display: inline-block; width: 1.25em; height: 1.25em; vertical-align: middle; border: 1px solid rgba(0, 0, 0, .25); border-radius: 3px; }
+.column-skm_color { width: 8em; }

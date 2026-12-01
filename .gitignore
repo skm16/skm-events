@@ -1,0 +1,26 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.idea/
+.vscode/
+
+# Dependency / build artifacts (none in MVP, but guard against future tooling)
+/vendor/
+/node_modules/
+*.log
+
+# Local environment
+.env
+
+# Import working data — real member PII (venue addresses, organizer emails),
+# TEC CSV exports, DB backups, and the derived series map. Read locally by the
+# importer; never committed.
+/docs/for-import/
+
+# Internal working docs (plans, specs, reviews, audits, the original brief).
+# Kept locally; they name client sites and are not part of the published plugin.
+/docs/superpowers/
+/docs/audits/
+/docs/6-11-26-initial-build-instructions.md

@@ -1,0 +1,454 @@
+/* SKM Events — self-contained styles. All selectors prefixed .skm-events. */
+/* No theme or framework is required: every token below has a self-contained
+   fallback, so the calendar and pages look complete on any theme. Optional
+   inheritance: when a theme defines Bootstrap's --bs-primary the accent follows
+   it; otherwise it is the deep blue #006AA6 (white text on it passes WCAG AA).
+   A theme can set --skm-accent directly to use another colour. */
+.skm-events { --skm-accent: var(--bs-primary, #006AA6); --skm-muted: #666; --skm-border: #e2e2e2; --skm-canceled: #b3261e; --skm-postponed: #8a6d00; margin-block: 1.5rem; }
+.skm-events *,.skm-events *::before,.skm-events *::after { box-sizing: border-box; }
+.skm-events__empty { color: var(--skm-muted); font-style: italic; }
+
+/* List + photo cards */
+.skm-events__list { display: grid; gap: 1.25rem; }
+.skm-events__photo-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.skm-events__card { display: grid; grid-template-columns: 140px 1fr; gap: 1rem; border: 1px solid var(--skm-border); border-radius: 8px; overflow: hidden; background: #fff; }
+/* No featured image: collapse the media column so the body spans full width. */
+.skm-events--photo .skm-events__card,.skm-events__card--no-media { grid-template-columns: 1fr; }
+.skm-events__card--featured { border-color: var(--skm-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--skm-accent) 20%, transparent); }
+/* Featured images are mostly organisation logos and event artwork, not
+   photography, so they must never be cropped: `cover` was slicing the edges off
+   crests and wordmarks. `contain` inside a padded box keeps the whole image and
+   centres it, whatever its aspect ratio. */
+.skm-events__card-media { display: flex; align-items: center; justify-content: center; padding: .75rem; }
+.skm-events__card-media img { width: 100%; height: auto; max-height: 160px; object-fit: contain; display: block; }
+/* Photo view is a wider single column, so it can afford a taller image. */
+.skm-events--photo .skm-events__card-media img { max-height: 220px; }
+.skm-events__card-body { padding: .85rem 1rem 1rem 0; display: flex; flex-direction: column; gap: .4rem; }
+/* Full padding (incl. left) when there is no adjacent media column. */
+.skm-events--photo .skm-events__card-body,.skm-events__card--no-media .skm-events__card-body { padding: .85rem 1rem 1rem; }
+.skm-events__card-title { margin: 0; font-size: 1.15rem; line-height: 1.25; }
+.skm-events__card-title a { text-decoration: none; color: inherit; }
+.skm-events__card-title a:hover { text-decoration: underline; }
+.skm-events__card-excerpt { margin: 0; color: var(--skm-muted); font-size: .95rem; }
+
+/* Meta + status */
+.skm-events__meta { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.skm-events__date { font-weight: 600; color: var(--skm-accent); font-size: .9rem; }
+.skm-events__status { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: .1rem .45rem; border-radius: 4px; }
+.skm-events__status--canceled { background: var(--skm-canceled); color: #fff; }
+.skm-events__status--postponed { background: var(--skm-postponed); color: #fff; }
+
+/* CTA */
+.skm-events__card-cta,.skm-events-single__cta { display: inline-block; margin-top: .4rem; padding: .5rem .9rem; background: var(--skm-accent); color: #fff; text-decoration: none; border-radius: 6px; font-weight: 600; align-self: flex-start; }
+.skm-events__card-cta:hover,.skm-events-single__cta:hover { filter: brightness(.92); }
+
+/* Venue/organizer */
+.skm-events__venue,.skm-events__organizer { font-size: .9rem; color: var(--skm-muted); display: flex; flex-direction: column; }
+.skm-events__venue-name,.skm-events__organizer-name { font-weight: 600; color: inherit; }
+
+/* Summary */
+.skm-events__summary-list { list-style: none; margin: 0; padding: 0; }
+.skm-events__summary-item { border-bottom: 1px solid var(--skm-border); }
+.skm-events__summary-link { display: flex; align-items: baseline; gap: .6rem; padding: .55rem 0; text-decoration: none; color: inherit; }
+.skm-events__summary-date { font-weight: 700; color: var(--skm-accent); min-width: 3.5rem; font-size: .85rem; }
+.skm-events__summary-title { flex: 1; }
+
+/* Month grid */
+.skm-events__monthnav,.skm-events__weeknav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: .75rem; }
+.skm-events__monthnav-title,.skm-events__weeknav-title { margin: 0; font-size: 1.2rem; text-align: center; }
+.skm-events__monthgrid { display: grid; gap: 0; }
+.skm-events__monthgrid-head { display: grid; grid-template-columns: repeat(7, 1fr); }
+.skm-events__monthgrid-dow { text-align: center; padding: .4rem; font-size: .8rem; font-weight: 600; border: 1px solid var(--skm-border); border-bottom: 0; background: #f6f8fa; }
+
+/* One grid per week.
+   Row 1 is the day cells, spanning the whole week; rows 2..N+1 are the
+   spanning-bar lanes, overlaid INSIDE the cells so a bar sits within the
+   bordered day box, under the date number — not floating above the row.
+   `isolation` keeps each week's stacking context to itself. */
+.skm-events__week { display: grid; grid-template-columns: repeat(7, 1fr); position: relative; isolation: isolate; --skm-lane-h: 1.45rem; --skm-num-h: 1.5rem; }
+.skm-events__cell { border: 1px solid var(--skm-border); padding: .25rem; min-height: 6.5rem; display: flex; flex-direction: column; }
+/* Bars are absolutely positioned inside the week (see below), so the day's own
+   list has to be pushed clear of the lanes it shares the cell with. */
+.skm-events__week.has-bars .skm-events__cell-list,
+.skm-events__week.has-bars .skm-events__cell > .skm-events__cell-more:first-of-type { margin-top: calc(var(--skm-lanes, 0) * var(--skm-lane-h)); }
+.skm-events__week.has-bars .skm-events__cell-list + .skm-events__cell-more { margin-top: .2rem; }
+.skm-events__cell--empty { background: #fafafa; }
+.skm-events__cell--has-events { background: color-mix(in srgb, var(--skm-accent) 6%, #fff); }
+.skm-events__cell-num { display: block; flex: 0 0 auto; font-size: .8rem; font-weight: 700; text-align: right; color: var(--skm-muted); text-decoration: none; }
+.skm-events__cell-num:hover { color: var(--skm-accent); text-decoration: underline; }
+.skm-events__cell-list { list-style: none; margin: .15rem 0 0; padding: 0; display: grid; gap: .15rem; }
+.skm-events__cell-event a { display: block; font-size: .75rem; line-height: 1.2; text-decoration: none; color: var(--skm-accent); padding: .15rem .25rem; border-radius: 3px; }
+.skm-events__cell-event a:hover { background: color-mix(in srgb, var(--skm-accent) 14%, #fff); }
+.skm-events__cell-event--canceled a { text-decoration: line-through; color: var(--skm-canceled); }
+.skm-events__cell-time { font-weight: 700; }
+/* Titles here are long ("The X Association and the Y Institute Present...").
+   Clamp to two lines so one wordy event cannot outgrow the whole row. */
+.skm-events__cell-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.skm-events__cell-more { display: block; margin-top: .2rem; font-size: .72rem; font-weight: 700; color: var(--skm-accent); text-decoration: none; padding: .15rem .25rem; }
+.skm-events__cell-more:hover { text-decoration: underline; }
+
+/* Spanning bars for multi-day events.
+   Absolutely positioned rather than placed in grid rows: the cells set the
+   week's height, so lane rows would stretch and the bars would drift away from
+   the date number. Anchoring to the top of the week by lane index puts each bar
+   at a predictable offset just under the number, inside the day box. The grid
+   column still comes from the inline style, so spanning is unaffected. */
+/* `position: absolute` takes the bar out of grid sizing: the column span still
+   positions it, but its WIDTH would come from its own text, and these titles
+   run past 100 characters — they overflowed the calendar's right edge. Pinning
+   left/right constrains the bar to the columns it spans. */
+.skm-events__bar { position: absolute; left: 0; right: 0; top: calc(var(--skm-num-h) + (var(--skm-lane) * var(--skm-lane-h))); margin: 0 3px; padding: .1rem .4rem; background: var(--skm-cat, var(--skm-accent)); color: var(--skm-cat-ink, #fff); font-size: .72rem; line-height: 1.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; border-radius: 3px; z-index: 1; }
+.skm-events__bar:hover { filter: brightness(1.1); color: var(--skm-cat-ink, #fff); }
+/* Status outranks category colour: a canceled bar must read as canceled. */
+.skm-events__bar--canceled { background: var(--skm-canceled); color: #fff; text-decoration: line-through; }
+.skm-events__bar--postponed { background: var(--skm-postponed); color: #fff; }
+.skm-events__bar--canceled:hover,.skm-events__bar--postponed:hover { color: #fff; } /* outrank .skm-events__bar:hover's category ink */
+/* Square the edge where the event continues past this week or month. */
+.skm-events__bar.is-cont-left { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: 0; }
+.skm-events__bar.is-cont-right { border-top-right-radius: 0; border-bottom-right-radius: 0; margin-right: 0; }
+.skm-events__bar-cont { opacity: .75; }
+
+/* Week — same lane model as the month grid: bar rows on top, days beneath. */
+/* Same lane model as the month grid: `position: relative` is required, not
+   cosmetic — the bars are absolutely positioned, so without a positioned
+   ancestor they resolve against the VIEWPORT and stretch the full window width
+   regardless of the columns they span. */
+.skm-events__weekgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0 .4rem; position: relative; isolation: isolate; --skm-lane-h: 1.45rem; --skm-num-h: 1.9rem; }
+.skm-events__weekday { border: 1px solid var(--skm-border); border-radius: 6px; padding: .4rem; min-height: 7rem; display: flex; flex-direction: column; }
+/* Clear the day's own list past the lanes it shares the column with. */
+.skm-events__weekgrid .skm-events__weekday-list,
+.skm-events__weekgrid .skm-events__weekday > .skm-events__cell-more:first-of-type { margin-top: calc(var(--skm-lanes, 0) * var(--skm-lane-h)); }
+.skm-events__weekgrid .skm-events__weekday-list + .skm-events__cell-more { margin-top: .2rem; }
+.skm-events__weekday-head { margin: 0 0 .3rem; font-size: .85rem; }
+.skm-events__weekday-head a { color: inherit; text-decoration: none; }
+.skm-events__weekday-head a:hover { color: var(--skm-accent); text-decoration: underline; }
+.skm-events__weekday-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
+.skm-events__weekday-event a { display: block; font-size: .78rem; text-decoration: none; color: var(--skm-accent); }
+.skm-events__weekday-event a:hover { text-decoration: underline; }
+.skm-events__weekday-event--canceled a { text-decoration: line-through; color: var(--skm-canceled); }
+.skm-events__weekday-time { font-weight: 700; }
+/* Push the em-dash below any spanning bars, so an otherwise-empty day that a
+   multi-day event crosses does not show the dash on top of the bar. */
+.skm-events__weekday-empty { color: #bbb; margin: calc(var(--skm-lanes, 0) * var(--skm-lane-h)) 0 0; }
+
+/* Calendar hover preview card (month + week). Appended to <body>, positioned
+   in page coordinates by JS, so it is never clipped by a cell's overflow. */
+.skm-events__preview { position: absolute; z-index: 999; width: min(22rem, 90vw); max-height: 80vh; overflow: hidden; padding: 1rem 1.15rem 1.15rem; background: #fff; border: 1px solid var(--skm-border, #e2e2e2); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.16); pointer-events: auto; }
+.skm-events__preview[hidden] { display: none; }
+.skm-events__preview-img { display: block; width: 100%; max-height: 8.5rem; object-fit: contain; object-position: left center; margin-bottom: .7rem; }
+.skm-events__preview-when { margin: 0 0 .35rem; font-size: 1rem; font-weight: 600; color: var(--skm-accent, #006AA6); line-height: 1.3; }
+.skm-events__preview-title { margin: 0 0 .5rem; font-size: .95rem; font-weight: 700; line-height: 1.3; }
+.skm-events__preview-excerpt { margin: 0; font-size: .85rem; line-height: 1.5; color: var(--skm-muted, #666); }
+/* Touch has no hover, and the card is supplementary — never show it there. */
+@media (hover: none) {
+	.skm-events__preview { display: none !important; }
+}
+
+/* Map */
+.skm-events__map-canvas:empty { display: none; }
+.skm-events__map-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.skm-events__map-item { display: flex; flex-wrap: wrap; gap: .5rem; align-items: baseline; padding: .5rem 0; border-bottom: 1px solid var(--skm-border); }
+.skm-events__map-venue,.skm-events__map-date,.skm-events__map-nocoords { font-size: .85rem; color: var(--skm-muted); }
+
+/* Pagination */
+.skm-events__pagination { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: 1.25rem; }
+.skm-events__pagination .page-numbers { padding: .35rem .6rem; border: 1px solid var(--skm-border); border-radius: 5px; text-decoration: none; color: var(--skm-accent); }
+.skm-events__pagination .page-numbers.current { background: var(--skm-accent); color: #fff; border-color: var(--skm-accent); }
+
+/* Single */
+/* Redeclare the brand tokens here: the single root is .skm-events-single, not
+   .skm-events, so without this the accent would fall back to the static default
+   instead of inheriting the theme's live --bs-primary. */
+.skm-events-single { --skm-accent: var(--bs-primary, #006AA6); --skm-muted: #666; --skm-border: #e2e2e2; --skm-canceled: #b3261e; --skm-postponed: #8a6d00; --skm-single-measure: 44rem; }
+.skm-events-single *,.skm-events-single *::before,.skm-events-single *::after { box-sizing: border-box; }
+/* Breathing room above and below: the template is dropped straight between the
+   theme's header and footer, so without this the title collides with the header
+   and the last section runs into the footer. A theme can override the token. */
+.skm-events-single { padding-block: var(--skm-single-space, 2.5rem); padding-inline: clamp(1rem, 3vw, 2rem); }
+.skm-events-single__article { max-width: var(--skm-single-measure); margin-inline: auto; }
+.skm-events-single__header { margin-bottom: 1.75rem; }
+.skm-events-single__title { margin-top: 0; margin-bottom: .75rem; line-height: 1.15; }
+/* The date is the single most important fact — give it an accent rail + scale. */
+.skm-events-single__when { display: flex; align-items: center; gap: .6rem .9rem; flex-wrap: wrap; color: var(--skm-accent); font-weight: 700; font-size: 1.05rem; padding-left: .85rem; border-left: 4px solid var(--skm-accent); }
+.skm-events-single__when time { letter-spacing: .01em; }
+/* Event artwork is often a full portrait flyer. Uncropped, but capped so it
+   cannot push the description and details below the fold. */
+.skm-events-single__media { margin: 0 0 2rem; text-align: center; }
+.skm-events-single__media img { max-width: 100%; max-height: 60vh; width: auto; height: auto; border-radius: 10px; display: inline-block; }
+.skm-events-single__content { line-height: 1.65; }
+.skm-events-single__content > :first-child { margin-top: 0; }
+.skm-events-single__notes { margin-top: 1rem; padding: .85rem 1rem; border-left: 3px solid var(--skm-border); background: #f9fafb; border-radius: 0 8px 8px 0; color: #444; }
+
+/* Details block reads as one framed info card. */
+.skm-events-single__details { margin-top: 2.5rem; display: grid; gap: 1.35rem; padding: 1.5rem 1.6rem; border: 1px solid var(--skm-border); border-radius: 10px; background: #f8fafc; }
+.skm-events-single__details > section { display: grid; gap: .4rem; }
+.skm-events-single__details h2 { margin: 0; font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--skm-muted); }
+.skm-events-single__cost { margin: 0; font-size: .95rem; }
+.skm-events-single__virtual,.skm-events__virtual { margin-top: 1.5rem; padding: 1.15rem; border: 1px solid var(--skm-border); border-radius: 8px; background: #f6f8fa; }
+.skm-events-single__cta-row { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin-top: .5rem; }
+.skm-events-single__website { align-self: center; color: var(--skm-accent); font-weight: 600; }
+
+/* Series + taxonomy meta rows: muted label, pill-ish links. */
+.skm-events-single__series,.skm-events-single__terms { margin: 0; font-size: .92rem; color: var(--skm-muted); line-height: 1.6; }
+.skm-events-single__series a,.skm-events-single__terms a { color: var(--skm-accent); text-decoration: none; font-weight: 600; }
+.skm-events-single__series a:hover,.skm-events-single__terms a:hover { text-decoration: underline; }
+
+/* Related upcoming events */
+.skm-events-single__related { margin-top: 3rem; }
+.skm-events-single__related > h2 { margin: 0 0 .75rem; font-size: 1.15rem; padding-bottom: .4rem; border-bottom: 2px solid var(--skm-accent); }
+.skm-events-single__related .skm-events__summary-item:last-child { border-bottom: 0; }
+.skm-events-single__related .skm-events__summary-link { gap: .85rem; padding: .7rem .2rem; border-radius: 6px; transition: background .12s ease; }
+.skm-events-single__related .skm-events__summary-link:hover { background: color-mix(in srgb, var(--skm-accent) 7%, #fff); }
+.skm-events-single__related .skm-events__summary-date { min-width: auto; padding: .2rem .5rem; border-radius: 5px; background: color-mix(in srgb, var(--skm-accent) 12%, #fff); color: var(--skm-accent); text-align: center; font-size: .8rem; }
+.skm-events-single__related .skm-events__summary-title { font-weight: 600; color: #222; }
+
+/* Content container. The page body sits directly inside the theme's main area
+   (classic: after get_header(); block theme: a <main> between the theme's
+   header and footer template parts), so it sets its own centred column with
+   responsive gutters rather than relying on a theme container. */
+.skm-events-archive,.skm-events-single { max-width: 1210px; margin-inline: auto; padding-inline: clamp(1rem, 3vw, 2rem); }
+/* Vertical space belongs on the archive wrapper, not on .skm-events-root:
+   the page title is a sibling of the root, so padding there left the heading
+   pinned under the site header while everything below it moved down. */
+.skm-events-archive { padding-block: var(--skm-archive-space, 1.5rem); }
+
+/* Archive / taxonomy header */
+.skm-events-archive__header { margin-bottom: 1rem; }
+.skm-events-archive__desc { margin-top: .4rem; color: var(--skm-muted, #666); max-width: 46rem; }
+.skm-events-archive__desc > :first-child { margin-top: 0; }
+.skm-events-archive__desc > :last-child { margin-bottom: 0; }
+
+/* Series single page */
+.skm-events-series__summary { margin: .35rem 0 0; color: var(--skm-muted); font-size: 1rem; }
+.skm-events-series__events { margin-top: 2rem; }
+.skm-events-single__section-title { margin: 0 0 .75rem; font-size: 1.25rem; padding-bottom: .4rem; border-bottom: 2px solid var(--skm-accent); }
+.skm-events-series__list { margin-top: .25rem; }
+.skm-events-series__monthgroup { margin: 1.25rem 0 .35rem; font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--skm-muted); }
+.skm-events-series__monthgroup:first-of-type { margin-top: 0; }
+.skm-events-series__list .skm-events__summary-link { gap: .9rem; padding: .7rem .2rem; border-radius: 6px; transition: background .12s ease; }
+.skm-events-series__list .skm-events__summary-link:hover { background: color-mix(in srgb, var(--skm-accent) 7%, #fff); }
+.skm-events-series__list .skm-events__summary-date { min-width: 6.5rem; padding: .2rem .55rem; border-radius: 5px; background: color-mix(in srgb, var(--skm-accent) 12%, #fff); color: var(--skm-accent); text-align: center; font-size: .82rem; white-space: nowrap; }
+.skm-events-series__list .skm-events__summary-title { font-weight: 600; color: #222; }
+.skm-events-series__time { display: block; font-weight: 400; font-size: .85rem; color: var(--skm-muted); margin-top: .1rem; }
+
+/* Page wrapper (classic or block theme). Never wider than the viewport. */
+.skm-events-page { max-width: 100%; overflow-wrap: anywhere; }
+.skm-events-page img { max-width: 100%; height: auto; }
+
+/* "All events" link above page titles. */
+.skm-events-single__back { margin: 0 0 .6rem; font-size: .9rem; }
+.skm-events-single__back a { color: var(--skm-accent); text-decoration: none; font-weight: 600; }
+/* Decorative arrow: the empty alternative text keeps screen readers from announcing it. */
+.skm-events-single__back a::before { content: "\2190\00a0"; content: "\2190\00a0" / ""; }
+.skm-events-single__back a:hover { text-decoration: underline; }
+
+/* Venue / organizer names link to their pages from event and series pages. */
+a.skm-events__venue-name,a.skm-events__organizer-name { color: var(--skm-accent); text-decoration: underline; text-underline-offset: .15em; }
+.skm-events__organizer-link,.skm-events__organizer-email { color: var(--skm-accent); }
+
+/* Virtual / hybrid details */
+.skm-events__virtual-heading { margin: 0 0 .5rem; font-size: 1.1rem; }
+.skm-events__virtual > :last-child,.skm-events__virtual-notes > :last-child,.skm-events__virtual-dialin > :last-child { margin-bottom: 0; }
+.skm-events__virtual a { color: var(--skm-accent); }
+
+/* Registration, below the details card. Controls are styled by the RSVP rules. */
+.skm-events-single__rsvp { margin-top: 2.5rem; }
+
+/* Venue and organizer pages */
+.skm-events-place__logo-wrap { margin: 0 0 1rem; }
+.skm-events-place__logo { display: block; width: auto; max-width: min(240px, 100%); max-height: 120px; height: auto; object-fit: contain; }
+.skm-events-place__description { margin-top: 1rem; }
+.skm-events-single__details address { font-style: normal; line-height: 1.55; }
+.skm-events-place__line { display: block; }
+.skm-events-place__map,.skm-events-place__more { margin: .35rem 0 0; }
+.skm-events-place__map a,.skm-events-place__more a,.skm-events-place__list a { color: var(--skm-accent); }
+.skm-events-place__list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.skm-events-place__label { font-weight: 600; margin-right: .25rem; }
+.skm-events-place__notes > :first-child { margin-top: 0; }
+.skm-events-place__notes > :last-child { margin-bottom: 0; }
+.skm-events-place__more { margin-top: 1rem; }
+
+/* Events archive page whose own content embeds the calendar. */
+.skm-events-archive__content > :first-child { margin-top: 0; }
+
+/* Focus + a11y */
+.skm-events a:focus-visible,.skm-events-single a:focus-visible,.skm-events-archive a:focus-visible { outline: 3px solid var(--skm-accent, #006AA6); outline-offset: 2px; }
+.screen-reader-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(1px,1px,1px,1px); white-space: nowrap; }
+
+@media (max-width: 640px) {
+	.skm-events__card { grid-template-columns: 1fr; }
+	/* The month/week grids keep their 7 columns — spanning bars are positioned
+	   by column and would land in the wrong place in a single-column stack.
+	   They scroll horizontally instead, with the day number kept legible. The
+	   week view's own container is its scroll box (the week grid has no
+	   wrapper of its own), so only the grid scrolls, never the page. */
+	.skm-events__monthgrid,.skm-events__weekgrid-scroll,.skm-events--week { overflow-x: auto; }
+	.skm-events__monthgrid { font-size: .8rem; }
+	.skm-events__monthgrid-head,.skm-events__week { min-width: 34rem; }
+	.skm-events__weekgrid { min-width: 34rem; }
+	.skm-events__cell { min-height: 4.5rem; }
+	.skm-events__cell-name { -webkit-line-clamp: 1; }
+}
+
+/* ---- Toolbar (archive + shortcode) ----
+   Two-column layout: filters in a left sidebar, everything else across the top
+   with the results beneath. The toolbar partial emits .skm-events__bar-top and
+   .skm-events__sidebar as siblings of the view, and this grid places them. */
+/* Modest own spacing: on the archive the wrapper above already supplies the
+   page's top/bottom room, so this only matters for embedded shortcodes, which
+   have no wrapper of their own. Padding rather than margin so it cannot
+   collapse into adjacent content. */
+.skm-events-root { padding-block: .5rem; display: grid; grid-template-columns: 260px minmax(0, 1fr); grid-template-areas: "top top" "side main"; gap: 0 2rem; align-items: start; }
+.skm-events__bar-top { grid-area: top; display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; padding: .75rem; border: 1px solid var(--skm-border, #e2e2e2); border-radius: 8px; background: #f6f8fa; margin-bottom: 1.25rem; }
+/* Space anything hooked in after the filters (such as a call to action) away
+   from the Apply button, rather than styling that one block from the theme —
+   `skm_events_after_toolbar_filters` is a generic slot. */
+.skm-events__sidebar { grid-area: side; min-width: 0; display: flex; flex-direction: column; gap: 1.75rem; }
+.skm-events-root > .skm-events { grid-area: main; min-width: 0; }
+/* No toolbar (an embed in photo/summary/map view, or toolbar="false"): the view
+   is the root's only child and spans the filter column instead of leaving it empty. */
+.skm-events-root > .skm-events:first-child { grid-column: 1 / -1; }
+/* Embedded shortcodes are usually in a narrow column: stack instead. */
+.skm-events-root--embedded { display: block; }
+.skm-events__search { display: flex; flex: 1 1 240px; gap: .4rem; }
+.skm-events__search-input { flex: 1; min-width: 0; width: 100%; padding: .45rem .6rem; border: 1px solid var(--skm-border, #e2e2e2); border-radius: 6px; }
+.skm-events__search-btn { padding: .45rem .9rem; border: 0; border-radius: 6px; background: var(--skm-accent, #006AA6); color: #fff; font-weight: 600; cursor: pointer; }
+.skm-events__search-btn:hover { filter: brightness(.92); }
+.skm-events__switcher { display: flex; flex-wrap: wrap; gap: .25rem; }
+.skm-events__switcher-link { padding: .4rem .7rem; border: 1px solid var(--skm-border, #e2e2e2); border-radius: 6px; text-decoration: none; color: var(--skm-accent, #006AA6); font-size: .9rem; }
+.skm-events__switcher-link.is-active { background: var(--skm-accent, #006AA6); color: #fff; border-color: var(--skm-accent, #006AA6); }
+.skm-events__datenav { display: flex; align-items: center; gap: .4rem; }
+.skm-events__datenav a { text-decoration: none; color: var(--skm-accent, #006AA6); }
+.skm-events__datenav-prev, .skm-events__datenav-next { font-size: 1.4rem; line-height: 1; padding: 0 .35rem; }
+.skm-events__datenav-today { padding: .35rem .6rem; border: 1px solid var(--skm-border, #e2e2e2); border-radius: 6px; font-size: .85rem; }
+.skm-events__range { margin: 0; font-size: 1.15rem; }
+/* The list view's heading now sits above the listings rather than inside the
+   toolbar, so it needs its own spacing instead of the old flex-basis. */
+.skm-events__range--list { margin: 0 0 1rem; font-size: 1.35rem; }
+/* Category colour (theme ACF `category_color`) arrives as --skm-cat / --skm-cat-ink
+   on a style attribute, present only when the event has a coloured category. */
+.skm-events__cats { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; padding: 0; list-style: none; }
+.skm-events__cat { display: inline-block; padding: .1rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 600; line-height: 1.5; text-decoration: none; background: var(--skm-cat, #eef1f4); color: var(--skm-cat-ink, #333); }
+.skm-events__cat:hover { text-decoration: underline; color: var(--skm-cat-ink, #333); }
+.skm-events__cell-event[style],.skm-events__weekday-event[style],.skm-events__daygroup-event[style],.skm-events__summary-item[style] { box-shadow: inset 3px 0 0 var(--skm-cat); padding-left: .4rem; }
+/* Pinned featured strip above the chronological list. */
+.skm-events__featured { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 2px solid var(--skm-border); }
+/* The first month group follows immediately; drop its top margin so the two
+   headings do not stack with a gap. */
+.skm-events__range--list + .skm-events__list > .skm-events__monthgroup:first-child { margin-top: 0; }
+.skm-events-root[aria-busy="true"] { opacity: .6; }
+
+/* ---- List month grouping ---- */
+.skm-events__monthgroup { margin: 1.5rem 0 .5rem; font-size: 1.1rem; padding-bottom: .25rem; border-bottom: 2px solid var(--skm-border, #e2e2e2); }
+.skm-events__monthgroup:first-child { margin-top: 0; }
+
+/* ---- Day view ---- */
+.skm-events__daygroup { display: grid; grid-template-columns: 7rem 1fr; gap: .5rem 1rem; padding: .6rem 0; border-top: 1px solid var(--skm-border, #e2e2e2); }
+.skm-events__daygroup-time { margin: 0; font-size: .95rem; font-weight: 700; color: var(--skm-muted, #666); }
+.skm-events__daygroup-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .35rem; }
+.skm-events__daygroup-event a { text-decoration: none; color: var(--skm-accent, #006AA6); font-weight: 600; }
+.skm-events__daygroup-event--canceled a { text-decoration: line-through; color: var(--skm-canceled, #b3261e); }
+.skm-events__daygroup-range { display: block; font-size: .8rem; color: var(--skm-muted, #666); }
+
+@media (max-width: 640px) {
+	.skm-events__daygroup { grid-template-columns: 1fr; gap: .25rem; }
+}
+
+/* --- Facet filters (Host / Topics / Event Type) --------------------------
+   Replaces The Events Calendar's Filter Bar. Collapsed <details> accordions:
+   ~350 organizers and ~200 tags would otherwise be several screens of sidebar.
+   No JavaScript — <details> is collapsible and keyboard-operable natively. */
+.skm-events__filters { display: block; margin: 0; }
+.skm-events__filters-title { margin: 0 0 .5rem; font-size: 1.05rem; }
+.skm-events__facet { border-top: 1px solid var(--skm-border, #e2e2e2); }
+.skm-events__facet:last-of-type { border-bottom: 1px solid var(--skm-border, #e2e2e2); }
+.skm-events__facet-summary { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .6rem .1rem; cursor: pointer; font-weight: 600; font-size: .9rem; list-style: none; }
+.skm-events__facet-summary::-webkit-details-marker { display: none; }
+/* A +/- affordance built from the open state, so it cannot desync. */
+.skm-events__facet-summary::after { content: "+"; font-size: 1.1rem; line-height: 1; color: var(--skm-muted, #666); }
+.skm-events__facet[open] > .skm-events__facet-summary::after { content: "\2212"; }
+.skm-events__facet-summary:focus-visible { outline: 2px solid var(--skm-accent, #006AA6); outline-offset: 1px; }
+.skm-events__facet-count { background: var(--skm-accent, #006AA6); color: #fff; font-size: .7rem; font-weight: 700; border-radius: 999px; padding: .05rem .4rem; margin-left: auto; margin-right: .35rem; }
+/* Long lists scroll within the facet rather than pushing the page down. */
+.skm-events__facet-options { list-style: none; margin: 0 0 .6rem; padding: 0 .1rem; max-height: 15rem; overflow-y: auto; display: grid; gap: .1rem; }
+.skm-events__facet-option { display: flex; gap: .45rem; align-items: baseline; font-size: .85rem; line-height: 1.3; cursor: pointer; padding: .15rem .2rem; border-radius: 4px; }
+.skm-events__facet-option:hover { background: color-mix(in srgb, var(--skm-accent, #006AA6) 8%, #fff); }
+.skm-events__facet-option input { flex: 0 0 auto; margin: 0; }
+.skm-events__filter-actions { display: flex; align-items: center; gap: .6rem; margin: .75rem 0 0; }
+.skm-events__filter-btn { padding: .45rem .9rem; border: 0; border-radius: 6px; background: var(--skm-accent, #006AA6); color: #fff; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.skm-events__filter-btn:hover { filter: brightness(.92); }
+.skm-events__filter-clear { font-size: .85rem; color: var(--skm-accent, #006AA6); white-space: nowrap; }
+
+/* Below the sidebar breakpoint the filters become a normal stacked block. */
+@media (max-width: 860px) {
+	.skm-events-root { display: block; }
+	.skm-events__sidebar { margin-bottom: 1.5rem; }
+	.skm-events__facet-options { max-height: 12rem; }
+}
+@media (max-width: 640px) {
+	.skm-events__bar-top { flex-direction: column; align-items: stretch; }
+	/* In the stacked bar a flex-basis would set the HEIGHT: size the search to its content. */
+	.skm-events__search { flex: 0 0 auto; }
+	.skm-events__filter-actions { justify-content: space-between; }
+}
+
+/* === RSVP (registration) === */
+/* The registration component, Rsvp\RsvpForm::render(). Plugin-owned and
+   theme-independent: it inherits the theme's font, depends on no theme or
+   framework class, and sets its own text colours on its own light panel so
+   every pair below meets WCAG AA whatever the page background (a dark theme
+   included). Selectors are prefixed with .skm-rsvp so stock theme rules for
+   bare input/button elements do not override them. A theme may still set
+   --skm-accent (button, focus ring); keep white text readable on it. */
+.skm-rsvp { --skm-rsvp-accent: var(--skm-accent, #006AA6); --skm-rsvp-ink: #1a1a1a; --skm-rsvp-muted: #595959; --skm-rsvp-line: #767676; --skm-rsvp-danger: #a3141c; box-sizing: border-box; max-width: 40rem; margin-block: 2rem; padding: 1.25rem; border: 1px solid #d0d0d0; border-radius: 8px; background: #fff; color: var(--skm-rsvp-ink); }
+.skm-rsvp *, .skm-rsvp *::before, .skm-rsvp *::after { box-sizing: border-box; }
+.skm-rsvp .skm-rsvp-heading { margin: 0 0 .75rem; font-size: 1.35rem; line-height: 1.25; color: inherit; }
+.skm-rsvp p { margin: 0 0 1rem; }
+.skm-rsvp .skm-rsvp-required-note, .skm-rsvp .skm-rsvp-more { font-size: .9rem; color: var(--skm-rsvp-muted); }
+.skm-rsvp .skm-rsvp-remaining { font-weight: 600; }
+.skm-rsvp .skm-rsvp-req { color: var(--skm-rsvp-danger); font-weight: 700; }
+
+/* Fields: full-width, at least 44px tall (touch targets), visible borders (4.5:1). */
+.skm-rsvp .skm-rsvp-field label, .skm-rsvp .skm-rsvp-sessions legend { display: block; margin: 0 0 .3rem; padding: 0; font-size: inherit; font-weight: 600; color: inherit; }
+.skm-rsvp .skm-rsvp-field input[type="text"], .skm-rsvp .skm-rsvp-field input[type="email"], .skm-rsvp .skm-rsvp-field select, .skm-rsvp .skm-rsvp-field textarea { display: block; width: 100%; max-width: 100%; min-height: 2.75rem; margin: 0; padding: .55rem .7rem; font: inherit; line-height: 1.4; color: var(--skm-rsvp-ink); background: #fff; border: 1px solid var(--skm-rsvp-line); border-radius: 4px; box-shadow: none; }
+.skm-rsvp .skm-rsvp-field textarea { min-height: 5.5rem; resize: vertical; }
+.skm-rsvp .skm-rsvp-field--checkbox { display: flex; gap: .55rem; align-items: flex-start; }
+.skm-rsvp .skm-rsvp-field--checkbox label { margin: 0; font-weight: 400; }
+.skm-rsvp input[type="checkbox"], .skm-rsvp input[type="radio"] { flex: 0 0 auto; width: 1.2rem; height: 1.2rem; margin: .15rem 0 0; accent-color: var(--skm-rsvp-accent); }
+.skm-rsvp [aria-invalid="true"] { border-color: var(--skm-rsvp-danger) !important; box-shadow: inset 0 0 0 1px var(--skm-rsvp-danger) !important; }
+
+/* Date choice (per-date registration). */
+.skm-rsvp .skm-rsvp-sessions { min-width: 0; margin: 0 0 1rem; padding: 0; border: 0; }
+.skm-rsvp .skm-rsvp-session { display: flex; gap: .55rem; align-items: flex-start; margin: 0 0 .45rem; }
+.skm-rsvp .skm-rsvp-session label { margin: 0; font-weight: 400; cursor: pointer; }
+.skm-rsvp .skm-rsvp-session-note { font-size: .9em; color: var(--skm-rsvp-muted); }
+.skm-rsvp .skm-rsvp-session.is-full label { color: #6b6b6b; cursor: not-allowed; }
+
+/* Submit. */
+.skm-rsvp .skm-rsvp-submit { margin: 1.25rem 0 0; }
+.skm-rsvp .skm-rsvp-submit button { display: inline-block; min-height: 2.75rem; margin: 0; padding: .65rem 1.5rem; font: inherit; font-weight: 700; line-height: 1.2; color: #fff; background: var(--skm-rsvp-accent); border: 2px solid var(--skm-rsvp-accent); border-radius: 6px; text-decoration: none; cursor: pointer; }
+.skm-rsvp .skm-rsvp-submit button:hover { filter: brightness(.88); }
+.skm-rsvp .skm-rsvp-submit button:disabled { opacity: .55; cursor: not-allowed; filter: none; }
+
+/* Focus: always visible, never colour alone. The notice is focused on load. */
+.skm-rsvp :focus-visible { outline: 3px solid var(--skm-rsvp-accent); outline-offset: 2px; }
+.skm-rsvp .skm-rsvp-field input:focus, .skm-rsvp .skm-rsvp-field select:focus, .skm-rsvp .skm-rsvp-field textarea:focus { border-color: var(--skm-rsvp-accent); outline: 3px solid var(--skm-rsvp-accent); outline-offset: 1px; }
+.skm-rsvp .skm-rsvp-notice:focus { outline: 3px solid currentColor; outline-offset: 2px; }
+
+/* Outcome notices and states (text/background pairs are 7:1 or better). */
+.skm-rsvp .skm-rsvp-notice { margin: 0 0 1rem; padding: .85rem 1rem; border-left: 5px solid; border-radius: 4px; }
+.skm-rsvp .skm-rsvp-notice p { margin: 0; }
+.skm-rsvp .skm-rsvp-notice.is-success { background: #e7f4ea; border-color: #1e7e34; color: #14532d; }
+.skm-rsvp .skm-rsvp-notice.is-error { background: #fdecea; border-color: #b3261e; color: #8a1c1c; }
+.skm-rsvp .skm-rsvp-state { margin: 0; padding: .85rem 1rem; border-radius: 4px; background: #f2f2f2; color: var(--skm-rsvp-ink); }
+.skm-rsvp .skm-rsvp-state.is-canceled { background: #fdecea; color: #8a1c1c; }
+.skm-rsvp .skm-rsvp-state.is-postponed { background: #fff4d6; color: #5c4400; }
+
+@media (max-width: 480px) {
+	.skm-rsvp { padding: 1rem; border-radius: 6px; }
+	.skm-rsvp .skm-rsvp-submit button { width: 100%; }
+}
+@media (forced-colors: active) {
+	.skm-rsvp .skm-rsvp-notice, .skm-rsvp .skm-rsvp-state { border: 1px solid CanvasText; }
+}
+/* === /RSVP === */
