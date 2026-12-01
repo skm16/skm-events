@@ -6,6 +6,8 @@
  * Requires PHP:      8.1
  * Requires at least: 6.5
  * Author:            SKM
+ * License:           GPL-2.0-or-later
+ * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       skm-events
  */
 
